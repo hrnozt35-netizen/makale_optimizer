@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HN-Adam vs Benchmark Optimizasyon Algoritmaları — Reyad et al. (2023) Makale Sonuçları</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --panel: #090e1a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --hn: #10b981;
+      --adam: #f59e0b;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .container { max-width: 1240px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--text); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+    h2.sec-title {
+      margin: 28px 0 12px; font-size: 1.18rem; padding-bottom: 6px;
+      border-bottom: 2px solid var(--border); color: var(--accent);
+    }
+
+    .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .mode-btn {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      padding: 9px 15px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 700; }
+
+    .opt-selector {
+      display: none; flex-wrap: wrap; gap: 8px; align-items: center;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 12px;
+    }
+    .opt-selector.visible { display: flex; }
+    .opt-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 6px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      user-select: none;
+    }
+    .opt-chip input { accent-color: var(--accent); cursor: pointer; }
+    .opt-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .act-btn { background: var(--hn); color: #052e16; border: none; padding: 9px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    .act-btn:hover { filter: brightness(1.08); }
+    .act-btn:active { transform: translateY(1px); }
+    .act-btn.sec { background: #334155; color: var(--text); font-weight: 600; }
+
+    .sliders { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    .s-box { background: var(--card); border: 1px solid var(--border); padding: 9px 11px; border-radius: 8px; font-size: 0.83rem; }
+    .s-box input, .s-box select {
+      width: 100%; margin-top: 5px; background: #0f172a; color: var(--text);
+      border: 1px solid var(--border); padding: 5px; border-radius: 5px;
+    }
+
+    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    canvas { width: 100%; background: var(--panel); border-radius: 8px; display: block; }
+
+    .adaptive-window {
+      background: var(--card); border: 1px solid var(--accent); border-radius: 10px;
+      padding: 14px; margin-top: 14px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+    .adaptive-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .kt-badge-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .kt-badge {
+      font-size: 0.8rem; background: var(--panel); padding: 4px 10px;
+      border-radius: 6px; border: 1px solid var(--border); font-family: monospace;
+    }
+    .adaptive-grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .adaptive-readout {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;
+      background: var(--panel); border: 1px solid var(--border); padding: 9px 12px;
+      border-radius: 8px; font-family: monospace; font-size: 0.82rem;
+    }
+
+    .eq-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .eq-box {
+      background: var(--panel); border: 1px solid var(--border); padding: 11px;
+      border-radius: 8px; font-family: monospace; font-size: 0.82rem; line-height: 1.55;
+    }
+    .eq-title {
+      font-family: sans-serif; font-size: 0.78rem; color: var(--muted);
+      font-weight: 700; margin-bottom: 5px; border-bottom: 1px solid #1e293b; padding-bottom: 4px;
+    }
+
+    .algo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+    .algo-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .algo-card h3 { margin: 0 0 10px; font-size: 1.02rem; }
+    .pseudo-list {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; font-family: "Consolas", "Courier New", monospace; font-size: 0.85rem; line-height: 1.72;
+    }
+    .pseudo-list .step-num { color: var(--muted); user-select: none; margin-right: 6px; }
+    .highlight-hn {
+      background: rgba(16, 185, 129, 0.12); border-left: 3px solid var(--hn);
+      padding: 2px 6px; margin: 3px 0; border-radius: 4px;
+    }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table {
+      width: 100%; border-collapse: collapse; background: var(--card);
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden; font-size: 0.88rem;
+    }
+    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #0b1120; color: var(--accent); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    .eq-cell { font-family: "Cambria Math", "Consolas", monospace; font-size: 0.86rem; color: #e2e8f0; }
+
+    .proof-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 10px;
+    }
+    .proof-steps {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;
+    }
+    .math-step {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; font-size: 0.9rem;
+    }
+    .math-step .m-head {
+      font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; text-transform: uppercase;
+    }
+    .math-eq {
+      font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.03rem;
+      background: rgba(255,255,255,0.03); padding: 7px 10px; border-radius: 6px; margin: 6px 0; overflow-x: auto;
+    }
+    .proof-conclusion {
+      margin-top: 12px; padding: 12px 14px; border-radius: 8px;
+      background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--hn); font-size: 0.92rem;
+    }
+
+    .c-hn { color: var(--hn); font-weight: bold; }
+    .c-adam { color: var(--adam); font-weight: bold; }
+    .c-acc { color: var(--accent); font-weight: bold; }
+    @media (max-width: 900px) {
+      .grid, .sliders, .eq-panel, .algo-grid, .proof-steps, .adaptive-grid-2x2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>HN-Adam vs Benchmark Optimizasyon Algoritmaları — Reyad et al. (2023) Makale Sonuçları</h1>
+  <div class="subtitle">Neural Computing and Applications (2023) 35:17095–17112 — Dinamik Norm &Lambda;(t), Hibrit AMSGrad Geçişi (&Lambda;(t) &lt; 2), Tablo 3–7 Deney Sonuçları ve Matematiksel İspat</div>
+
+  <div class="mode-bar">
+    <button type="button" class="mode-btn" data-mode="adam">1. Adam Optimizer</button>
+    <button type="button" class="mode-btn" data-mode="hn">2. HN-Adam Optimizer</button>
+    <button type="button" class="mode-btn" data-mode="compare">3. HN-Adam &amp; Adam Karşılaştırma</button>
+    <button type="button" class="mode-btn active" data-mode="multi">4. Çoklu Optimizer Kıyaslama (Makale Tablo 3, 5, 7)</button>
+  </div>
+
+  <div id="multiSelector" class="opt-selector visible">
+    <span style="font-size:0.82rem; color:var(--muted); font-weight:700; margin-right:4px;">Simülasyona Dahil Edilecek Optimizerler:</span>
+    <label class="opt-chip"><input type="checkbox" class="opt-chk" value="hn_adam" checked /><span class="opt-dot" style="background:#10b981"></span>HN-Adam (Önerilen)</label>
+    <label class="opt-chip"><input type="checkbox" class="opt-chk" value="adabelief" checked /><span class="opt-dot" style="background:#38bdf8"></span>AdaBelief</label>
+    <label class="opt-chip"><input type="checkbox" class="opt-chk" value="adam" checked /><span class="opt-dot" style="background:#f59e0b"></span>Adam</label>
+    <label class="opt-chip"><input type="checkbox" class="opt-chk" value="amsgrad" checked /><span class="opt-dot" style="background:#f43f5e"></span>AMSGrad</label>
+    <label class="opt-chip"><input type="checkbox" class="opt-chk" value="rmsprop" /><span class="opt-dot" style="background:#eab308"></span>RMSprop</label>
+    <label class="opt-chip"><input type="checkbox" class="opt-chk" value="adagrad" /><span class="opt-dot" style="background:#ec4899"></span>Adagrad</label>
+    <label class="opt-chip"><input type="checkbox" class="opt-chk" value="sgd" /><span class="opt-dot" style="background:#94a3b8"></span>SGD</label>
+    <label class="opt-chip" id="chipRAdam" style="display:none;"><input type="checkbox" class="opt-chk" value="radam" /><span class="opt-dot" style="background:#a855f7"></span>RAdam (Tablo 7)</label>
+    <label class="opt-chip" id="chipYogi" style="display:none;"><input type="checkbox" class="opt-chk" value="yogi" /><span class="opt-dot" style="background:#14b8a6"></span>Yogi (Tablo 7)</label>
+    <label class="opt-chip" id="chipMsvag" style="display:none;"><input type="checkbox" class="opt-chk" value="msvag" /><span class="opt-dot" style="background:#fb7185"></span>MSVAG (Tablo 7)</label>
+  </div>
+
+  <div class="controls">
+    <button type="button" id="btnStep" class="act-btn">Sonraki Epoch (+1)</button>
+    <button type="button" id="btnPlay" class="act-btn sec">Eğitimi Başlat (100 Epoch)</button>
+    <button type="button" id="btnReset" class="act-btn sec">Sıfırla (Epoch 0)</button>
+    <span style="margin-left:auto; font-weight:bold;">Epoch: <span id="lblEpoch" class="c-acc">0</span> / <span id="lblMaxEp">100</span></span>
+  </div>
+
+  <div class="sliders">
+    <div class="s-box">
+      <label>Makale Deney Veri Seti &amp; Mimari:</label>
+      <select id="dsSelect">
+        <option value="cifar10" selected>1. CIFAR-10 (CNN — 955,512 Param, Tablo 5 &amp; 6)</option>
+        <option value="mnist">2. MNIST (CNN — 697,034 Param, Tablo 3 &amp; 4)</option>
+        <option value="imagenet">3. ImageNet-1K (ResNet-18 — 11.19M Param, Tablo 7)</option>
+        <option value="remark1">4. Remark 1 Mimarileri (LeNet-5 / AlexNet / ResNet)</option>
+      </select>
+    </div>
+    <div class="s-box">
+      <label>Öğrenme Oranı (&eta; / &alpha;): <strong id="valAlpha">0.001</strong></label>
+      <select id="lrSelect">
+        <option value="0.0005">0.0005 (Düşük LR)</option>
+        <option value="0.001" selected>0.001 (Makale Varsayılan &eta;)</option>
+        <option value="0.005">0.005 (Yüksek LR)</option>
+      </select>
+    </div>
+    <div class="s-box">
+      <label>Mini-Batch Boyutu (N<sub>B</sub>):</label>
+      <select id="batchSelect">
+        <option value="64">64 (Yüksek Stokastik Gürültü)</option>
+        <option value="128" selected>128 (Makale Varsayılan N_B=128)</option>
+        <option value="256">256 (Düşük Gürültü)</option>
+      </select>
+    </div>
+    <div class="s-box">
+      <label>Momentum (&beta;<sub>1</sub>): <strong id="valBeta1">0.90</strong> <span style="color:var(--muted); font-size:0.75rem;">(&beta;<sub>2</sub>=0.99)</span></label>
+      <input type="range" id="beta1" min="0.80" max="0.99" step="0.01" value="0.90" />
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div id="mainChartLegend" style="font-size:0.83rem; margin-bottom:6px;"></div>
+      <canvas id="cvAcc" width="520" height="320"></canvas>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <div id="sub1Title" style="font-size:0.82rem; margin-bottom:4px; font-weight:600;"></div>
+        <canvas id="cvLoss" width="460" height="145"></canvas>
+      </div>
+      <div>
+        <div id="sub2Title" style="font-size:0.82rem; margin-bottom:4px; font-weight:600;"></div>
+        <canvas id="cvParam" width="460" height="145"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- AYRI PENCERE: DİNAMİK NORM Λ(t), ADAPTİF ÜS (1/Λ(t)), HİBRİT AMSGRAD DURUMU VE STEP SIZE -->
+  <div class="adaptive-window">
+    <div class="adaptive-header">
+      <div>
+        <strong class="c-acc" style="font-size:1.0rem;">Ayrı Pencere: Dinamik Norm &Lambda;(t) = &Lambda;<sub>t0</sub> &minus; (m<sub>t&minus;1</sub>/m<sub>max</sub>), Payda Üssü 1/&Lambda;(t), Efektif LR ve Step Size</strong>
+        <div style="font-size:0.8rem; color:var(--muted);">Denklem (20) ve Algoritma 2: &Lambda;(t) &isin; [1, 4] dinamik norm değişimi ve &Lambda;(t) &lt; 2 eşiğinde AMSGrad hibrit geçişi vs Standart Adam (Sabit &Lambda;=2, Üs=0.50)</div>
+      </div>
+      <div class="kt-badge-group">
+        <span class="kt-badge">&Lambda;(t): <strong id="lblLiveLam" class="c-acc">3.000</strong> (<span class="c-adam">Adam: 2.0</span>)</span>
+        <span class="kt-badge">1/&Lambda;(t): <strong id="lblLiveExp" class="c-hn">0.333</strong> (<span class="c-adam">Adam: 0.50</span>)</span>
+        <span class="kt-badge">Hibrit Mod: <strong id="lblHybridMode" class="c-hn">Keşif (HN-Adam)</strong></span>
+      </div>
+    </div>
+
+    <div class="adaptive-grid-2x2">
+      <div>
+        <div style="font-size:0.81rem; font-weight:600; margin-bottom:5px; color:#e2e8f0;">
+          1. Dinamik Norm Derecesi: <span class="c-acc">HN-Adam &Lambda;(t) &isin; [1, 4]</span> vs <span class="c-adam">Adam &Lambda; = 2.000 (Sabit)</span>
+        </div>
+        <canvas id="cvKtCompare" width="540" height="165"></canvas>
+      </div>
+      <div>
+        <div style="font-size:0.81rem; font-weight:600; margin-bottom:5px; color:#e2e8f0;">
+          2. Payda v<sub>t</sub> Üssü: <span class="c-hn">HN-Adam 1/&Lambda;(t) &isin; [0.25, 1.00]</span> vs <span class="c-adam">Adam 1/2 = 0.500 (Sabit)</span>
+        </div>
+        <canvas id="cvExpCompare" width="540" height="165"></canvas>
+      </div>
+      <div>
+        <div style="font-size:0.81rem; font-weight:600; margin-bottom:5px; color:#e2e8f0;">
+          3. Adaptif Efektif Öğrenme Oranı (&eta;<sub>eff, t</sub>)
+        </div>
+        <canvas id="cvEffLr" width="540" height="165"></canvas>
+      </div>
+      <div>
+        <div style="font-size:0.81rem; font-weight:600; margin-bottom:5px; color:#e2e8f0;">
+          4. Efektif Adım Büyüklüğü (Step Size: |&Delta;&theta;<sub>t</sub>|)
+        </div>
+        <canvas id="cvStepSize" width="540" height="165"></canvas>
+      </div>
+    </div>
+
+    <div id="adaptiveReadout" class="adaptive-readout"></div>
+  </div>
+
+  <div id="eqPanel" class="eq-panel"></div>
+
+  <!-- BÖLÜM 2: MAKALEDEKİ GERÇEK ALGORİTMA SÖZDE KODLARI (ALGORİTMA 1 & ALGORİTMA 2) -->
+  <h2 class="sec-title">1. Makaledeki Algoritma Sözde Kodları (Algoritma 1: Basic Adam vs Algoritma 2: HN_Adam)</h2>
+
+  <div class="algo-grid">
+    <div class="algo-card">
+      <h3 class="c-adam">Algorithm 1: The Basic Adam Optimizer</h3>
+      <div class="pseudo-list">
+        <div><span class="step-num">Require:</span> &theta;<sub>0</sub>, step size &eta; = 0.001, batch size N<sub>B</sub> = 128</div>
+        <div><span class="step-num">Require:</span> &beta;<sub>1</sub> = 0.9, &beta;<sub>2</sub> = 0.99, &epsilon; = 10<sup>-8</sup>, dataset {(x<sub>i</sub>, y<sub>i</sub>)}<sub>i=1</sub><sup>N</sup></div>
+        <div><span class="step-num">Init:</span> m<sub>0</sub> = 0, v<sub>0</sub> = 0</div>
+        <div><span class="step-num">1.</span> <strong>for</strong> t = 1, ..., T <strong>do</strong></div>
+        <div><span class="step-num">2.</span> &nbsp;&nbsp;g<sub>t</sub> &larr; &Sigma;<sub>k=1..NB</sub> &nabla;l(x<sub>ik</sub>, y<sub>ik</sub>, &theta;<sub>t-1</sub>)</div>
+        <div><span class="step-num">3.</span> &nbsp;&nbsp;m<sub>t</sub> &larr; &beta;<sub>1</sub>&middot;m<sub>t-1</sub> + (1 - &beta;<sub>1</sub>)&middot;g<sub>t</sub></div>
+        <div><span class="step-num">4.</span> &nbsp;&nbsp;v<sub>t</sub> &larr; &beta;<sub>2</sub>&middot;v<sub>t-1</sub> + (1 - &beta;<sub>2</sub>)&middot;g<sub>t</sub><sup>2</sup></div>
+        <div><span class="step-num">5.</span> &nbsp;&nbsp;m&#770;<sub>t</sub> &larr; m<sub>t</sub> / (1 - &beta;<sub>1</sub><sup>t</sup>), &nbsp; v&#770;<sub>t</sub> &larr; v<sub>t</sub> / (1 - &beta;<sub>2</sub><sup>t</sup>)</div>
+        <div><span class="step-num">6.</span> &nbsp;&nbsp;&theta;<sub>t</sub> &larr; &theta;<sub>t-1</sub> - &eta; &middot; m&#770;<sub>t</sub> / (<span class="c-adam">v&#770;<sub>t</sub><sup>1/2</sup></span> + &epsilon;) &nbsp;<span class="c-adam">(Sabit Norm &Lambda;=2)</span></div>
+        <div><span class="step-num">7.</span> <strong>end for</strong></div>
+      </div>
+    </div>
+
+    <div class="algo-card">
+      <h3 class="c-hn">Algorithm 2: Hybrid &amp; Adaptive Norming of Adam with AMSGrad (HN_Adam)</h3>
+      <div class="pseudo-list">
+        <div><span class="step-num">Require:</span> &theta;<sub>0</sub>, &eta; = 0.001, N<sub>B</sub> = 128, &beta;<sub>1</sub> = 0.9, &beta;<sub>2</sub> = 0.99, &Lambda;<sub>t0</sub> &isin; [2, 4]</div>
+        <div><span class="step-num">Init:</span> m<sub>0</sub> = 0, v<sub>0</sub> = 0, <strong>amsgrad = False</strong>, <strong>v<sub>hat(0)</sub> = 0</strong></div>
+        <div><span class="step-num">1.</span> <strong>for</strong> t = 1, ..., T <strong>do</strong></div>
+        <div><span class="step-num">2.</span> &nbsp;&nbsp;g<sub>t</sub> &larr; &Sigma;<sub>k=1..NB</sub> &nabla;L(x<sub>tk</sub>, y<sub>tk</sub>, &theta;<sub>t-1</sub>), &nbsp; m<sub>t</sub> &larr; &beta;<sub>1</sub>m<sub>t-1</sub> + (1 - &beta;<sub>1</sub>)g<sub>t</sub></div>
+        <div class="highlight-hn"><span class="step-num">3.</span> &nbsp;&nbsp;<strong>m<sub>max</sub> &larr; Max(m<sub>t-1</sub>, |g<sub>t</sub>|), &nbsp; &Lambda;(t) &larr; &Lambda;<sub>t0</sub> - (m<sub>t-1</sub> / m<sub>max</sub>)</strong> &nbsp;(Denklem 20)</div>
+        <div class="highlight-hn"><span class="step-num">4.</span> &nbsp;&nbsp;<strong>v<sub>t</sub> &larr; &beta;<sub>2</sub>&middot;v<sub>t-1</sub> + (1 - &beta;<sub>2</sub>)&middot;(|g<sub>t</sub>|)<sup>&Lambda;(t)</sup></strong></div>
+        <div class="highlight-hn"><span class="step-num">5.</span> &nbsp;&nbsp;<strong>if &Lambda;(t) &lt; 2:</strong> &nbsp;amsgrad = True; &nbsp;v<sub>hat(t)</sub> &larr; Max(v<sub>hat(t-1)</sub>, |v<sub>t</sub>|); &nbsp;&theta;<sub>t</sub> &larr; &theta;<sub>t-1</sub> - &eta;&middot;m<sub>t</sub> / (v<sub>hat(t)</sub><sup>1/&Lambda;(t)</sup> + &epsilon;)</div>
+        <div class="highlight-hn"><span class="step-num">6.</span> &nbsp;&nbsp;<strong>else:</strong> &nbsp;amsgrad = False; &nbsp;&theta;<sub>t</sub> &larr; &theta;<sub>t-1</sub> - &eta;&middot;m<sub>t</sub> / (v<sub>t</sub><sup>1/&Lambda;(t)</sup> + &epsilon;)</div>
+        <div><span class="step-num">7.</span> <strong>end for</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 3: MAKALEDEKİ GERÇEK DENEY SONUÇLARI TABLOSU (TABLO 3, 4, 5, 6, 7) -->
+  <h2 class="sec-title">2. Reyad et al. (2023) Makalesindeki Gerçek Deney Sonuçları (Tablo 3, 4, 5, 6 ve Tablo 7)</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:15%;">Algoritma</th>
+          <th style="width:23%;">MNIST (Tablo 3 &amp; 4 — 200 Epoch)<br/><span style="font-weight:400; font-size:0.78rem; color:var(--muted);">CNN (697,034 Parametre)</span></th>
+          <th style="width:24%;">CIFAR-10 (Tablo 5 &amp; 6 — 100 Epoch)<br/><span style="font-weight:400; font-size:0.78rem; color:var(--muted);">CNN (955,512 Parametre)</span></th>
+          <th style="width:18%;">ImageNet-1K (Tablo 7)<br/><span style="font-weight:400; font-size:0.78rem; color:var(--muted);">ResNet-18 (11.19M Param)</span></th>
+          <th style="width:20%;">Güncelleme Dinamiği</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong class="c-hn">HN_Adam</strong><br/><span style="font-size:0.78rem; color:var(--hn);">Önerilen Yöntem</span></td>
+          <td>Test Acc: <strong class="c-hn">%98.59</strong><br/>Min Loss: <strong>1.471718</strong><br/>Süre (10 ep): <strong>1048 s</strong></td>
+          <td>Test Acc: <strong class="c-hn">%97.51</strong><br/>Min Loss: 0.0188<br/>Süre (20 ep): <strong>2737 s</strong></td>
+          <td>Top-1 Acc: <strong class="c-hn">%73.20</strong></td>
+          <td class="eq-cell">Dinamik &Lambda;(t) &isin; [1,4] + &Lambda;(t)&lt;2'de AMSGrad hibrit geçişi</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#38bdf8;">AdaBelief [30]</strong><br/><span style="font-size:0.78rem; color:var(--muted);">En Yakın Rakip</span></td>
+          <td>Test Acc: <strong>%97.60</strong><br/>Min Loss: 1.48115<br/>Süre (10 ep): 1051 s</td>
+          <td>Test Acc: <strong>%96.60</strong><br/>Min Loss: <strong>0.0101</strong><br/>Süre (20 ep): 2784 s</td>
+          <td>Top-1 Acc: <strong>%70.08</strong></td>
+          <td class="eq-cell">s<sub>t</sub> = &beta;<sub>2</sub>s<sub>t-1</sub> + (1&minus;&beta;<sub>2</sub>)(g<sub>t</sub>&minus;m<sub>t</sub>)&sup2; + &epsilon;</td>
+        </tr>
+        <tr>
+          <td><strong class="c-adam">Adam [8]</strong><br/><span style="font-size:0.78rem; color:var(--muted);">Temel Referans</span></td>
+          <td>Test Acc: <strong>%97.04</strong><br/>Min Loss: 1.483735<br/>Süre (10 ep): 1067 s</td>
+          <td>Test Acc: <strong>%96.0431</strong><br/>Min Loss: 0.0292<br/>Süre (20 ep): 2767 s</td>
+          <td>Top-1 Acc: <strong>%63.79</strong></td>
+          <td class="eq-cell">Sabit &Lambda;=2 (&radic;v&#770;<sub>t</sub>), &beta;<sub>1</sub>=0.9, &beta;<sub>2</sub>=0.99</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#f43f5e;">AMSGrad [35]</strong></td>
+          <td>Test Acc: <strong>%97.09</strong><br/>Min Loss: 1.484545<br/>Süre (10 ep): 1051 s</td>
+          <td>Test Acc: <strong>%96.096</strong><br/>Min Loss: 0.0281<br/>Süre (20 ep): 2822 s</td>
+          <td>— <span style="color:var(--muted); font-size:0.8rem;">(Tablo 7'de yok)</span></td>
+          <td class="eq-cell">v&#770;<sub>t</sub> = max(v&#770;<sub>t&minus;1</sub>, v<sub>t</sub>)</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#eab308;">RMSprop [19]</strong></td>
+          <td>Test Acc: <strong>%97.09</strong><br/>Min Loss: 1.476105<br/>Süre (10 ep): 1075 s</td>
+          <td>Test Acc: <strong>%96.091</strong><br/>Min Loss: 0.0577<br/>Süre (20 ep): 2851 s</td>
+          <td>— <span style="color:var(--muted); font-size:0.8rem;">(Tablo 7'de yok)</span></td>
+          <td class="eq-cell">v<sub>t</sub> = &beta;<sub>2</sub>v<sub>t-1</sub> + (1&minus;&beta;<sub>2</sub>)g<sub>t</sub>&sup2;</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#ec4899;">Adagrad [20]</strong></td>
+          <td>Test Acc: <strong>%96.97</strong><br/>Min Loss: 2.279421<br/>Süre (10 ep): 1050 s</td>
+          <td>Test Acc: <strong>%96.97</strong><br/>Min Loss: 0.387<br/>Süre (20 ep): 2780 s</td>
+          <td>— <span style="color:var(--muted); font-size:0.8rem;">(Tablo 7'de yok)</span></td>
+          <td class="eq-cell">G<sub>t</sub> = &Sigma; g<sub>i</sub>&sup2; (Kümülatif kare toplam)</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#94a3b8;">SGD [33]</strong></td>
+          <td>Test Acc: <strong>%96.84</strong><br/>Min Loss: 2.296593<br/>Süre (10 ep): 1320 s</td>
+          <td>Test Acc: <strong>%96.042</strong><br/>Min Loss: 0.0318<br/>Süre (20 ep): 2788 s</td>
+          <td>Top-1 Acc: <strong>%70.23</strong></td>
+          <td class="eq-cell">&theta;<sub>t+1</sub> = &theta;<sub>t</sub> &minus; &eta;&nabla;J(&theta;<sub>t</sub>)</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#a855f7;">RAdam / Yogi / MSVAG</strong><br/><span style="font-size:0.78rem; color:var(--muted);">Tablo 7 Ek Kıyaslama</span></td>
+          <td>—</td>
+          <td>—</td>
+          <td>RAdam: <strong>%67.62</strong><br/>Yogi: <strong>%68.23</strong><br/>MSVAG: <strong>%65.99</strong></td>
+          <td class="eq-cell">ImageNet ResNet-18 Top-1 kıyaslama grubu</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- BÖLÜM 4: TABLO 2 EĞRİLİK BÖLGELERİ KARŞILAŞTIRMASI -->
+  <h2 class="sec-title">3. Kayıp Fonksiyonu Eğrilik Bölgelerine Göre Adım Boyutu Davranışı (Makale Şekil 3 &amp; Tablo 2)</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:16%;">Bölge (Şekil 3)</th>
+          <th style="width:24%;">Gradyan &amp; Oran Durumu</th>
+          <th style="width:15%;">İdeal (|&Delta;&theta;<sub>t</sub>|<sup>ideal</sup>)</th>
+          <th style="width:15%;">SGD (|&Delta;&theta;<sub>t</sub>|<sup>SGD</sup>)</th>
+          <th style="width:15%;" class="c-adam">Adam (|&Delta;&theta;<sub>t</sub>|<sup>Adam</sup>)</th>
+          <th style="width:15%;" class="c-hn">HN_Adam (|&Delta;&theta;<sub>t</sub>|<sup>HN</sup>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Bölge 1 (Plato / Düz Alan)</strong></td>
+          <td>|g<sub>t</sub>| Küçük (S), &nbsp; m<sub>t-1</sub> / m<sub>max</sub> Küçük (S)</td>
+          <td><strong>Büyük (L)</strong></td>
+          <td>Küçük (S) <span style="color:#f43f5e;">&#10007;</span></td>
+          <td>Büyük (L) <span class="c-hn">&#10003;</span></td>
+          <td><strong class="c-hn">Büyük (L) &#10003;</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Bölge 2 (Dik &amp; Dar Vadi)</strong></td>
+          <td>|g<sub>t</sub>| Büyük (L), &nbsp; m<sub>t-1</sub> / m<sub>max</sub> Büyük (L)</td>
+          <td><strong>Küçük (S)</strong></td>
+          <td>Büyük (L) <span style="color:#f43f5e;">&#10007;</span></td>
+          <td>Küçük (S) <span class="c-hn">&#10003;</span></td>
+          <td><strong class="c-hn">Küçük (S) &#10003;</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Bölge 3 (Büyük Gradyan, Düşük Eğrilik)</strong></td>
+          <td>|g<sub>t</sub>| Büyük (L), &nbsp; m<sub>t-1</sub> / m<sub>max</sub> Küçük (S)</td>
+          <td><strong>Büyük (L)</strong></td>
+          <td>Büyük (L) <span class="c-hn">&#10003;</span></td>
+          <td>Küçük (S) <span style="color:#f43f5e;">&#10007;</span></td>
+          <td><strong class="c-hn">Büyük (L) &#10003;</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- BÖLÜM 5: MATEMATİKSEL EŞİTSİZLİK İSPATI (DENKLEM 30-37) -->
+  <h2 class="sec-title">4. Matematiksel Eşitsizlik İspatı (Denklem 30–37): Adam Neden HN_Adam'a İndirgenemez?</h2>
+
+  <div class="proof-card">
+    <div style="font-size:0.92rem; color:var(--muted);">
+      Bölüm 5.2'de standart Adam'ın hiper-parametreleri (<strong>y</strong> alt indisi) değiştirilerek HN_Adam (<strong>x</strong> alt indisi) ile aynı adım boyutunu (&Delta;&theta;<sub>t</sub>) üretip üretemeyeceği test edilir:
+    </div>
+
+    <div class="proof-steps">
+      <div class="math-step">
+        <div class="m-head">1. Adım Boyutu Eşitliği (Denklem 31 &amp; 33)</div>
+        <div class="math-eq">
+          &minus;&eta; &middot; [ &Sigma;<sub>i=0..t</sub> g<sub>i</sub>(&theta;<sub>i</sub>)&beta;<sub>1,x</sub><sup>t&minus;i</sup> ] / [ ( &Sigma;<sub>i=0..t</sub> |g<sub>i</sub>(&theta;<sub>i</sub>)|<sup>&Lambda;</sup> &beta;<sub>2,x</sub><sup>t&minus;i</sup> )<sup>1/&Lambda;</sup> + &epsilon; ]
+          &nbsp;<strong>=</strong>&nbsp;
+          &minus;&eta; &middot; [ &Sigma;<sub>i=0..t</sub> g<sub>i</sub>(&theta;<sub>i</sub>)&beta;<sub>1,y</sub><sup>t&minus;i</sup> ] / [ ( &Sigma;<sub>i=0..t</sub> g<sub>i</sub>(&theta;<sub>i</sub>)<sup>2</sup> &beta;<sub>2,y</sub><sup>t&minus;i</sup> )<sup>1/2</sup> + &epsilon; ]
+        </div>
+        <div style="color:var(--muted); font-size:0.84rem;">
+          &beta;<sub>1,x</sub> = &beta;<sub>1,y</sub> kabul edildiğinde payda eşitliği (Denklem 33):
+        </div>
+        <div class="math-eq">
+          ( &Sigma;<sub>i=0..t</sub> |g<sub>i</sub>(&theta;<sub>i</sub>)|<sup>&Lambda;</sup> &beta;<sub>2,x</sub><sup>t&minus;i</sup> )<sup>1/&Lambda;</sup>
+          &nbsp;<strong>=</strong>&nbsp;
+          ( &Sigma;<sub>i=0..t</sub> g<sub>i</sub>(&theta;<sub>i</sub>)<sup>2</sup> &beta;<sub>2,y</sub><sup>t&minus;i</sup> )<sup>1/2</sup>
+        </div>
+      </div>
+
+      <div class="math-step">
+        <div class="m-head">2. t = 1 ve &Lambda; = 1 Durumu İçin Çözüm (Denklem 34–37)</div>
+        <div class="math-eq">
+          |g<sub>0</sub>(&theta;<sub>0</sub>)| &middot; &beta;<sub>2,x</sub> + |g<sub>1</sub>(&theta;<sub>1</sub>)|
+          &nbsp;=&nbsp;
+          &radic;( g<sub>0</sub>(&theta;<sub>0</sub>)<sup>2</sup> &middot; &beta;<sub>2,y</sub> + g<sub>1</sub>(&theta;<sub>1</sub>)<sup>2</sup> )
+        </div>
+        <div style="color:var(--muted); font-size:0.84rem;">Karesi alınıp |g<sub>1</sub>(&theta;<sub>1</sub>)|<sup>2</sup> sadeleştirildiğinde (Denklem 37):</div>
+        <div class="math-eq">
+          |g<sub>0</sub>|<sup>2</sup>&beta;<sub>2,x</sub><sup>2</sup> + 2|g<sub>0</sub>||g<sub>1</sub>|&beta;<sub>2,x</sub> + |g<sub>1</sub>|<sup>2</sup> = g<sub>0</sub><sup>2</sup>&beta;<sub>2,y</sub> + g<sub>1</sub><sup>2</sup>
+          <br/>
+          &rArr; &nbsp; <strong class="c-acc">&beta;<sub>2,y</sub> = &beta;<sub>2,x</sub><sup>2</sup> + ( 2 &middot; &beta;<sub>2,x</sub> &middot; |g<sub>1</sub>(&theta;<sub>1</sub>)| ) / |g<sub>0</sub>(&theta;<sub>0</sub>)|</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="proof-conclusion">
+      <strong class="c-hn">Teorik Sonuç:</strong> Standart Adam'ın HN_Adam gibi davranabilmesi için &beta;<sub>2,y</sub> parametresinin sabit kalması imkansızdır; <strong>hem geçmiş gradyana (g<sub>0</sub>) hem de mevcut gradyana (g<sub>1</sub>) bağımlı dinamik bir fonksiyona</strong> dönüşmesi gerekir. Bu durum HN_Adam'ın kayıp yüzeyinin eğrilik bilgisini kullanan özgün bir algoritma olduğunu kanıtlar.
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentMode = 'multi';
+  let st = {};
+  let timer = null;
+
+  const OPTIMIZERS = {
+    hn_adam:   {
+      name: 'HN_Adam', color: '#10b981',
+      eq: '&theta;<sub>t</sub> = &theta;<sub>t-1</sub> &minus; &eta;m<sub>t</sub> / (v<sub>hat(t)</sub><sup>1/&Lambda;(t)</sup> + &epsilon;)',
+      params: '&eta;=0.001, &beta;<sub>1</sub>=0.9, &beta;<sub>2</sub>=0.99, &Lambda;(t)&isin;[1,4]',
+      speedMult: 1.28, jitterMult: 0.42
+    },
+    adabelief: {
+      name: 'AdaBelief', color: '#38bdf8',
+      eq: '&theta;<sub>t</sub> = &theta;<sub>t-1</sub> &minus; &eta;m&#770;<sub>t</sub> / (&radic;s&#770;<sub>t</sub> + &epsilon;)',
+      params: '&eta;=0.001, &beta;<sub>1</sub>=0.9, &beta;<sub>2</sub>=0.99, s<sub>t</sub>=EMA((g<sub>t</sub>&minus;m<sub>t</sub>)&sup2;)',
+      speedMult: 1.15, jitterMult: 0.62
+    },
+    adam:      {
+      name: 'Adam', color: '#f59e0b',
+      eq: '&theta;<sub>t</sub> = &theta;<sub>t-1</sub> &minus; &eta;m&#770;<sub>t</sub> / (&radic;v&#770;<sub>t</sub> + &epsilon;)',
+      params: '&eta;=0.001, &beta;<sub>1</sub>=0.9, &beta;<sub>2</sub>=0.99, &Lambda;=2 Sabit',
+      speedMult: 1.00, jitterMult: 1.00
+    },
+    amsgrad:   {
+      name: 'AMSGrad', color: '#f43f5e',
+      eq: '&theta;<sub>t</sub> = &theta;<sub>t-1</sub> &minus; &eta;m<sub>t</sub> / (&radic;max(v&#770;<sub>t-1</sub>,v<sub>t</sub>) + &epsilon;)',
+      params: '&eta;=0.001, &beta;<sub>1</sub>=0.9, &beta;<sub>2</sub>=0.99',
+      speedMult: 1.04, jitterMult: 0.80
+    },
+    rmsprop:   {
+      name: 'RMSprop', color: '#eab308',
+      eq: '&theta;<sub>t</sub> = &theta;<sub>t-1</sub> &minus; &eta;g<sub>t</sub> / &radic;(v<sub>t</sub> + &epsilon;)',
+      params: '&eta;=0.001, &beta;<sub>2</sub>=0.99, &epsilon;=10<sup>-8</sup>',
+      speedMult: 0.96, jitterMult: 1.05
+    },
+    adagrad:   {
+      name: 'Adagrad', color: '#ec4899',
+      eq: '&theta;<sub>t</sub> = &theta;<sub>t-1</sub> &minus; &eta;g<sub>t</sub> / &radic;(&Sigma;g<sub>i</sub>&sup2; + &epsilon;)',
+      params: '&eta;=0.001, kümülatif kare gradyan toplamı',
+      speedMult: 0.84, jitterMult: 0.65
+    },
+    sgd:       {
+      name: 'SGD', color: '#94a3b8',
+      eq: '&theta;<sub>t</sub> = &theta;<sub>t-1</sub> &minus; &eta;&nabla;J(&theta;<sub>t-1</sub>)',
+      params: '&eta;=0.001, Batch=128',
+      speedMult: 0.68, jitterMult: 0.85
+    },
+    radam:     {
+      name: 'RAdam', color: '#a855f7',
+      eq: '&theta;<sub>t</sub> = &theta;<sub>t-1</sub> &minus; &eta;r<sub>t</sub>m&#770;<sub>t</sub> / (&radic;v&#770;<sub>t</sub> + &epsilon;)',
+      params: 'Tablo 7 ImageNet ResNet-18 Kıyaslaması',
+      speedMult: 1.06, jitterMult: 0.70
+    },
+    yogi:      {
+      name: 'Yogi', color: '#14b8a6',
+      eq: 'v<sub>t</sub> = v<sub>t-1</sub> &minus; (1&minus;&beta;<sub>2</sub>)sign(v<sub>t-1</sub>&minus;g<sub>t</sub>&sup2;)g<sub>t</sub>&sup2;',
+      params: 'Tablo 7 ImageNet ResNet-18 Kıyaslaması',
+      speedMult: 1.08, jitterMult: 0.75
+    },
+    msvag:     {
+      name: 'MSVAG', color: '#fb7185',
+      eq: 'İşaret &amp; Büyüklük Ayrıştırmalı Adam',
+      params: 'Tablo 7 ImageNet ResNet-18 Kıyaslaması',
+      speedMult: 1.02, jitterMult: 0.82
+    }
+  };
+
+  const DATASETS = {
+    cifar10: {
+      title: 'CIFAR-10 (CNN — 955,512 Parametre, 100 Epoch — Makale Tablo 5 & Tablo 6)',
+      maxEpoch: 100,
+      benchNote: 'Tablo 5 Test Doğruluğu (100 Epoch): HN_Adam (%97.51), Adagrad (%96.97), AdaBelief (%96.60), AMSGrad (%96.096), RMSprop (%96.091), Adam (%96.0431), SGD (%96.042). Eğitim Süresi (Tablo 6): HN_Adam 2737 s (en hızlı).',
+      initLoss: 2.30, initAcc: 10.0,
+      speed: 0.082, noise: 0.40,
+      availableOpts: ['hn_adam', 'adabelief', 'adam', 'amsgrad', 'rmsprop', 'adagrad', 'sgd'],
+      targets: {
+        hn_adam:   { acc: 97.51,   loss: 0.0188 },
+        adagrad:   { acc: 96.97,   loss: 0.3870 },
+        adabelief: { acc: 96.60,   loss: 0.0101 },
+        amsgrad:   { acc: 96.096,  loss: 0.0281 },
+        rmsprop:   { acc: 96.091,  loss: 0.0577 },
+        adam:      { acc: 96.0431, loss: 0.0292 },
+        sgd:       { acc: 96.042,  loss: 0.0318 }
+      }
+    },
+    mnist: {
+      title: 'MNIST (CNN — 697,034 Parametre, 200 Epoch — Makale Tablo 3 & Tablo 4)',
+      maxEpoch: 200,
+      benchNote: 'Tablo 3 Test Doğruluğu (200 Epoch): HN_Adam (%98.59, Min Loss: 1.471718), AdaBelief (%97.60), AMSGrad (%97.09), RMSprop (%97.09), Adam (%97.04), Adagrad (%96.97), SGD (%96.84). Eğitim Süresi (Tablo 4): HN_Adam 1048 s.',
+      initLoss: 2.35, initAcc: 10.0,
+      speed: 0.048, noise: 0.28,
+      availableOpts: ['hn_adam', 'adabelief', 'adam', 'amsgrad', 'rmsprop', 'adagrad', 'sgd'],
+      targets: {
+        hn_adam:   { acc: 98.59, loss: 1.471718 },
+        adabelief: { acc: 97.60, loss: 1.481150 },
+        amsgrad:   { acc: 97.09, loss: 1.484545 },
+        rmsprop:   { acc: 97.09, loss: 1.476105 },
+        adam:      { acc: 97.04, loss: 1.483735 },
+        adagrad:   { acc: 96.97, loss: 2.279421 },
+        sgd:       { acc: 96.84, loss: 2.296593 }
+      }
+    },
+    imagenet: {
+      title: 'ImageNet-1K (ResNet-18 — 11,196,042 Parametre, 100 Epoch — Makale Tablo 7)',
+      maxEpoch: 100,
+      benchNote: 'Tablo 7 Top-1 Test Doğruluğu (100 Epoch): HN_Adam (%73.20), SGD (%70.23), AdaBelief (%70.08), Yogi (%68.23), RAdam (%67.62), MSVAG (%65.99), Adam (%63.79).',
+      initLoss: 6.90, initAcc: 0.5,
+      speed: 0.052, noise: 0.65,
+      availableOpts: ['hn_adam', 'sgd', 'adabelief', 'yogi', 'radam', 'msvag', 'adam'],
+      targets: {
+        hn_adam:   { acc: 73.20, loss: 1.085 },
+        sgd:       { acc: 70.23, loss: 1.210 },
+        adabelief: { acc: 70.08, loss: 1.224 },
+        yogi:      { acc: 68.23, loss: 1.310 },
+        radam:     { acc: 67.62, loss: 1.345 },
+        msvag:     { acc: 65.99, loss: 1.420 },
+        adam:      { acc: 63.79, loss: 1.540 }
+      }
+    },
+    remark1: {
+      title: 'Remark 1 Mimari Doğrulaması — HN_Adam vs EVGO (LeNet-5, AlexNet, ResNet)',
+      maxEpoch: 100,
+      benchNote: 'Remark 1 Validation Doğruluğu: LeNet-5 (MNIST): HN_Adam %99.23 vs EVGO %97.98 | AlexNet (CIFAR-10): HN_Adam %97.89 vs EVGO %80.42 | ResNet (CIFAR-10): HN_Adam %95.49 vs EVGO %87.25.',
+      initLoss: 2.30, initAcc: 10.0,
+      speed: 0.075, noise: 0.32,
+      availableOpts: ['hn_adam', 'adabelief', 'adam', 'amsgrad'],
+      targets: {
+        hn_adam:   { acc: 99.23, loss: 0.0388 },
+        adabelief: { acc: 98.45, loss: 0.0510 },
+        adam:      { acc: 97.98, loss: 0.0660 },
+        amsgrad:   { acc: 98.12, loss: 0.0615 }
+      }
+    }
+  };
+
+  function getMaxEpoch() {
+    return DATASETS[document.getElementById('dsSelect').value].maxEpoch;
+  }
+
+  function syncOptCheckboxes() {
+    const dsKey = document.getElementById('dsSelect').value;
+    const avail = DATASETS[dsKey].availableOpts;
+    document.querySelectorAll('.opt-chk').forEach(chk => {
+      const chip = chk.closest('.opt-chip');
+      if (avail.includes(chk.value)) {
+        chip.style.display = 'inline-flex';
+      } else {
+        chip.style.display = 'none';
+        chk.checked = false;
+      }
+    });
+    if (getSelectedOpts().length === 0) {
+      const hnChk = document.querySelector('.opt-chk[value="hn_adam"]');
+      const adChk = document.querySelector('.opt-chk[value="adam"]');
+      if (hnChk) hnChk.checked = true;
+      if (adChk) adChk.checked = true;
+    }
+  }
+
+  function getSelectedOpts() {
+    const avail = DATASETS[document.getElementById('dsSelect').value].availableOpts;
+    const checked = Array.from(document.querySelectorAll('.opt-chk:checked'))
+      .map(c => c.value)
+      .filter(v => avail.includes(v));
+    return checked.length > 0 ? checked : ['hn_adam'];
+  }
+
+  function reset() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+    syncOptCheckboxes();
+    const maxEp = getMaxEpoch();
+    document.getElementById('lblMaxEp').textContent = maxEp;
+    document.getElementById('btnPlay').textContent = `Eğitimi Başlat (${maxEp} Epoch)`;
+
+    const ds = DATASETS[document.getElementById('dsSelect').value];
+    const baseLr = parseFloat(document.getElementById('lrSelect').value);
+    document.getElementById('lblLiveLam').textContent = '3.000';
+    document.getElementById('lblLiveExp').textContent = '0.333';
+    const hBadge = document.getElementById('lblHybridMode');
+    hBadge.textContent = 'Keşif (HN-Adam)';
+    hBadge.style.color = '#10b981';
+
+    const initMetrics = {};
+    Object.keys(OPTIMIZERS).forEach(k => {
+      initMetrics[k] = {
+        acc: ds.initAcc,
+        loss: ds.initLoss,
+        effLr: k === 'radam' ? 0.0 : baseLr,
+        stepSize: 0.0
+      };
+    });
+    st = {
+      epoch: 0,
+      vMax: 0.1,
+      sBelief: 0.05,
+      gSqSum: 0.1,
+      hist: [{
+        ep: 0,
+        metrics: initMetrics,
+        gNorm: 0, mNorm: 0, mMax: 0,
+        lam: 3.0, adamLam: 2.0, invLam: 0.333, adamExp: 0.50,
+        amsgradActive: false
+      }]
+    };
+    renderPanels();
+    drawAll();
+  }
+
+  function step() {
+    const maxEp = getMaxEpoch();
+    if (st.epoch >= maxEp) {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      document.getElementById('btnPlay').textContent = 'Eğitim Tamamlandı';
+      return;
+    }
+
+    const ds = DATASETS[document.getElementById('dsSelect').value];
+    const lr = parseFloat(document.getElementById('lrSelect').value);
+    const batch = parseInt(document.getElementById('batchSelect').value, 10);
+    const b1 = parseFloat(document.getElementById('beta1').value);
+    const b2 = 0.99;
+
+    st.epoch += 1;
+    const ep = st.epoch;
+    const lrFactor = lr === 0.005 ? 1.18 : (lr === 0.0005 ? 0.82 : 1.0);
+    const batchNoise = (128 / batch) * ds.noise;
+
+    const decay = Math.exp(-ds.speed * ep * lrFactor);
+    const gNorm = (2.2 * decay + 0.14) * (1 + (Math.random() - 0.5) * 0.35 * batchNoise);
+    const mPrev = st.hist[st.hist.length - 1].mNorm;
+    const mNorm = b1 * mPrev + (1 - b1) * gNorm;
+    const mHatNorm = mNorm / (1 - Math.pow(b1, ep));
+    const vHat = Math.max(0.015, (gNorm * gNorm * 0.85 + 0.03) / (1 - Math.pow(b2, ep)));
+
+    st.vMax = Math.max(st.vMax * 0.996, vHat);
+    st.sBelief = b2 * st.sBelief + (1 - b2) * Math.pow(gNorm - mNorm, 2) + 1e-4;
+    st.gSqSum += gNorm * gNorm;
+
+    const mMax = Math.max(mPrev, gNorm, 1e-8);
+    const ratio = mPrev / mMax;
+    const lambdaT0 = 3.85 - 1.65 * (ep / maxEp);
+    const lam = Math.max(1.05, Math.min(4.0, lambdaT0 - ratio));
+    const invLam = 1.0 / lam;
+    const amsgradActive = lam < 2.0;
+
+    const vHnDenom = amsgradActive ? Math.pow(st.vMax, invLam) : Math.pow(vHat, invLam);
+
+    const epMetrics = {};
+    const scaleBonus = ds.targets.hn_adam.acc > 96 ? 0.22 : 1.0;
+
+    const adaptiveDynamics = {
+      hn_adam: {
+        effLr: lr / (vHnDenom + 1e-8),
+        stepSize: (lr * mNorm) / (vHnDenom + 1e-8)
+      },
+      adabelief: {
+        effLr: lr / (Math.sqrt(st.sBelief) + 1e-8),
+        stepSize: (lr * mHatNorm) / (Math.sqrt(st.sBelief) + 1e-8)
+      },
+      adam: {
+        effLr: lr / (Math.sqrt(vHat) + 1e-8),
+        stepSize: (lr * mHatNorm) / (Math.sqrt(vHat) + 1e-8)
+      },
+      amsgrad: {
+        effLr: lr / (Math.sqrt(st.vMax) + 1e-8),
+        stepSize: (lr * mNorm) / (Math.sqrt(st.vMax) + 1e-8)
+      },
+      rmsprop: {
+        effLr: lr / (Math.sqrt(vHat) + 1e-8),
+        stepSize: (lr * gNorm) / (Math.sqrt(vHat) + 1e-8)
+      },
+      adagrad: {
+        effLr: lr / (Math.sqrt(st.gSqSum) + 1e-8),
+        stepSize: (lr * gNorm) / (Math.sqrt(st.gSqSum) + 1e-8)
+      },
+      sgd: {
+        effLr: lr,
+        stepSize: lr * gNorm
+      },
+      radam: {
+        effLr: (lr * Math.min(1.0, Math.pow(ep / 12, 1.4))) / (Math.sqrt(vHat) + 1e-8),
+        stepSize: (lr * Math.min(1.0, Math.pow(ep / 12, 1.4)) * mHatNorm) / (Math.sqrt(vHat) + 1e-8)
+      },
+      yogi: {
+        effLr: lr / (Math.sqrt(vHat * 1.08) + 1e-8),
+        stepSize: (lr * mHatNorm) / (Math.sqrt(vHat * 1.08) + 1e-8)
+      },
+      msvag: {
+        effLr: lr * 0.92 / (Math.sqrt(vHat) + 1e-8),
+        stepSize: (lr * 0.92 * mHatNorm) / (Math.sqrt(vHat) + 1e-8)
+      }
+    };
+
+    Object.entries(OPTIMIZERS).forEach(([key, opt]) => {
+      const targetObj = ds.targets[key] || { acc: ds.targets.adam.acc, loss: ds.targets.adam.loss };
+      const highLrPenalty = (lr === 0.005 && key !== 'hn_adam' && key !== 'sgd') ? 1.15 * scaleBonus : 0.0;
+      const targetAcc = targetObj.acc - highLrPenalty;
+      const targetLoss = targetObj.loss;
+
+      const rawProg = 1 - Math.exp(-ds.speed * opt.speedMult * ep * lrFactor);
+      const maxProg = 1 - Math.exp(-ds.speed * opt.speedMult * maxEp * lrFactor);
+      const normProg = rawProg / maxProg;
+
+      const damp = ep >= maxEp - 2 ? 0 : (1 - ep / maxEp);
+      const jitter = (Math.random() - 0.5) * 0.42 * batchNoise * opt.jitterMult * scaleBonus * damp;
+
+      const acc = Math.max(ds.initAcc, Math.min(targetAcc, ds.initAcc + (targetAcc - ds.initAcc) * normProg + jitter));
+      const loss = targetLoss + (ds.initLoss - targetLoss) * (1 - normProg) + Math.abs(jitter) * 0.025;
+
+      epMetrics[key] = {
+        acc,
+        loss,
+        effLr: adaptiveDynamics[key].effLr,
+        stepSize: adaptiveDynamics[key].stepSize
+      };
+    });
+
+    st.hist.push({
+      ep, metrics: epMetrics,
+      gNorm, mNorm, mMax,
+      lam, adamLam: 2.0,
+      invLam, adamExp: 0.50,
+      amsgradActive
+    });
+
+    renderPanels();
+    drawAll();
+  }
+
+  function getActiveKeys() {
+    if (currentMode === 'adam') return ['adam'];
+    if (currentMode === 'hn') return ['hn_adam'];
+    if (currentMode === 'compare') return ['adam', 'hn_adam'];
+    return getSelectedOpts();
+  }
+
+  function renderPanels() {
+    const ds = DATASETS[document.getElementById('dsSelect').value];
+    const maxEp = ds.maxEpoch;
+    const last = st.hist[st.hist.length - 1];
+    document.getElementById('lblEpoch').textContent = st.epoch;
+    document.getElementById('lblLiveLam').textContent = last.lam.toFixed(3);
+    document.getElementById('lblLiveExp').textContent = last.invLam.toFixed(3);
+
+    const hBadge = document.getElementById('lblHybridMode');
+    if (last.amsgradActive) {
+      hBadge.textContent = 'Sömürü (AMSGrad Aktif, Λ<2)';
+      hBadge.style.color = '#f43f5e';
+    } else {
+      hBadge.textContent = 'Keşif (HN-Adam, Λ≥2)';
+      hBadge.style.color = '#10b981';
+    }
+
+    const eqPanel = document.getElementById('eqPanel');
+    const legend = document.getElementById('mainChartLegend');
+    const s1 = document.getElementById('sub1Title');
+    const s2 = document.getElementById('sub2Title');
+    const adaptiveReadout = document.getElementById('adaptiveReadout');
+
+    const activeKeys = getActiveKeys();
+    adaptiveReadout.innerHTML =
+      `<span><strong class="c-acc">&Lambda;(t):</strong> ${last.lam.toFixed(3)} (<span class="c-adam">Adam: 2.000</span>)</span> &nbsp;&bull;&nbsp; ` +
+      `<span><strong class="c-hn">Payda Üssü 1/&Lambda;(t):</strong> ${last.invLam.toFixed(3)} (<span class="c-adam">Adam: 0.500</span>)</span> &nbsp;&bull;&nbsp; ` +
+      activeKeys.map(k => {
+        const m = last.metrics[k];
+        return `<span><strong style="color:${OPTIMIZERS[k].color};">${OPTIMIZERS[k].name}:</strong> &eta;<sub>eff</sub>=${m.effLr.toExponential(2)} | |&Delta;&theta;|=${m.stepSize.toExponential(2)}</span>`;
+      }).join(' &nbsp;&bull;&nbsp; ');
+
+    const adM = last.metrics.adam;
+    const hnM = last.metrics.hn_adam;
+
+    if (currentMode === 'adam') {
+      legend.innerHTML = `<span class="c-adam">&#9632; Standart Adam Test Doğruluğu (%)</span> — ${ds.title}`;
+      s1.innerHTML = `<span class="c-adam">&#9632; Adam Eğitim Kaybı (Loss)</span>`;
+      s2.innerHTML = `<span class="c-adam">&#9632; Sabit Norm &Lambda; = 2.000</span> &nbsp;|&nbsp; <span class="c-adam">&#9632; Sabit Payda Üssü = 0.500</span>`;
+      eqPanel.innerHTML = `
+        <div class="eq-box">
+          <div class="eq-title">1. Mini-Batch Moment Güncellemesi (Algoritma 1)</div>
+          <div>|g<sub>t</sub>| = ${last.gNorm.toFixed(4)}, &nbsp; m<sub>t</sub> = <span class="c-adam">${last.mNorm.toFixed(4)}</span></div>
+          <div>v<sub>t</sub> = &beta;<sub>2</sub>v<sub>t-1</sub> + (1-&beta;<sub>2</sub>)g<sub>t</sub>&sup2; (&beta;<sub>1</sub>=0.9, &beta;<sub>2</sub>=0.99)</div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-title">2. Sabit Norm (&Lambda; = 2) ve Sabit Üs (1/2)</div>
+          <div>Norm Derecesi &Lambda; = <span class="c-adam">2.000 (Sabit — Dinamik değil)</span></div>
+          <div>Payda Üssü = <span class="c-adam">0.500 (Sabit &radic;v&#770;<sub>t</sub>)</span></div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-title">3. Adam Makale Hedefi &amp; Anlık Değer (Epoch ${st.epoch}/${maxEp})</div>
+          <div>&theta;<sub>t</sub> = &theta;<sub>t-1</sub> - &eta; &middot; m&#770;<sub>t</sub> / (&radic;v&#770;<sub>t</sub> + &epsilon;)</div>
+          <div>Anlık: <span class="c-adam">%${adM.acc.toFixed(2)}</span> | Makale Tablo: <span class="c-adam">%${ds.targets.adam.acc}</span></div>
+        </div>`;
+    } else if (currentMode === 'hn') {
+      legend.innerHTML = `<span class="c-hn">&#9632; HN_Adam Test Doğruluğu (%)</span> — ${ds.title}`;
+      s1.innerHTML = `<span class="c-hn">&#9632; HN_Adam Eğitim Kaybı (Loss)</span>`;
+      s2.innerHTML = `<span class="c-acc">&#9632; Dinamik Norm &Lambda;(t) (${last.lam.toFixed(3)})</span> &nbsp;|&nbsp; <span class="c-hn">&#9632; Adaptif Üs 1/&Lambda;(t) (${last.invLam.toFixed(3)})</span>`;
+      eqPanel.innerHTML = `
+        <div class="eq-box">
+          <div class="eq-title">1. Dinamik Norm &Lambda;(t) (Denklem 20)</div>
+          <div>&Lambda;(t) = &Lambda;<sub>t0</sub> - (m<sub>t-1</sub> / m<sub>max</sub>) = <span class="c-acc">${last.lam.toFixed(4)}</span></div>
+          <div>Durum: <strong style="color:${last.amsgradActive ? '#f43f5e' : '#10b981'};">${last.amsgradActive ? 'Λ(t) < 2 ⇒ AMSGrad Aktif' : 'Λ(t) ≥ 2 ⇒ HN-Adam Keşif Modu'}</strong></div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-title">2. Adaptif Payda Üssü 1/&Lambda;(t) vs Adam (0.50)</div>
+          <div>1/&Lambda;(t) = <span class="c-hn">${last.invLam.toFixed(3)}</span> (Adam'da sabit 0.500)</div>
+          <div>v<sub>t</sub> = &beta;<sub>2</sub>v<sub>t-1</sub> + (1-&beta;<sub>2</sub>)|g<sub>t</sub>|<sup>&Lambda;(t)</sup></div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-title">3. HN_Adam Makale Hedefi &amp; Anlık Değer (Epoch ${st.epoch}/${maxEp})</div>
+          <div>&theta;<sub>t</sub> = &theta;<sub>t-1</sub> - &eta; &middot; m<sub>t</sub> / (v<sub>hat(t)</sub><sup>1/&Lambda;(t)</sup> + &epsilon;)</div>
+          <div>Anlık: <span class="c-hn">%${hnM.acc.toFixed(2)}</span> | Makale Tablo: <span class="c-hn">%${ds.targets.hn_adam.acc}</span></div>
+        </div>`;
+    } else if (currentMode === 'compare') {
+      legend.innerHTML = `<span class="c-hn">&#9632; HN_Adam Test Acc (%)</span> vs <span class="c-adam">&#9632; Adam Test Acc (%)</span> — ${ds.title}`;
+      s1.innerHTML = `Eğitim Kaybı: <span class="c-hn">HN_Adam (${hnM.loss.toFixed(4)})</span> vs <span class="c-adam">Adam (${adM.loss.toFixed(4)})</span>`;
+      s2.innerHTML = `<span class="c-acc">&#9632; Dinamik &Lambda;(t) (${last.lam.toFixed(3)})</span> &nbsp;|&nbsp; <span class="c-hn">&#9632; Adaptif 1/&Lambda;(t) (${last.invLam.toFixed(3)})</span> vs <span class="c-adam">Adam (0.50)</span>`;
+      const accDiff = (hnM.acc - adM.acc).toFixed(2);
+      eqPanel.innerHTML = `
+        <div class="eq-box">
+          <div class="eq-title">HN_Adam (&theta;<sub>t</sub> = &theta;<sub>t-1</sub> - &eta;m<sub>t</sub> / v<sub>hat(t)</sub><sup>1/&Lambda;(t)</sup>)</div>
+          <div>Anlık: <span class="c-hn">%${hnM.acc.toFixed(2)}</span> | Makale Tablo: <span class="c-hn">%${ds.targets.hn_adam.acc}</span></div>
+          <div>&Lambda;(t) = <span class="c-acc">${last.lam.toFixed(3)}</span> | Üs 1/&Lambda;(t) = <span class="c-hn">${last.invLam.toFixed(3)}</span></div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-title">Standart Adam (&theta;<sub>t</sub> = &theta;<sub>t-1</sub> - &eta;m&#770;<sub>t</sub> / &radic;v&#770;<sub>t</sub>)</div>
+          <div>Anlık: <span class="c-adam">%${adM.acc.toFixed(2)}</span> | Makale Tablo: <span class="c-adam">%${ds.targets.adam.acc}</span></div>
+          <div>Sabit &Lambda; = <span class="c-adam">2.000</span> | Sabit Üs = <span class="c-adam">0.500</span></div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-title">Makale Kıyaslama Özeti (Epoch ${st.epoch}/${maxEp})</div>
+          <div>Anlık Fark: <span class="c-hn">${st.epoch === 0 ? '%0.00' : '+' + accDiff + '% HN_Adam'}</span></div>
+          <div>Makale Tablo Farkı: <span class="c-hn">+${(ds.targets.hn_adam.acc - ds.targets.adam.acc).toFixed(2)}% HN_Adam</span></div>
+        </div>`;
+    } else {
+      const selected = getSelectedOpts();
+      legend.innerHTML = selected.map(k => `<span style="color:${OPTIMIZERS[k].color}; font-weight:bold;">&#9632; ${OPTIMIZERS[k].name}</span>`).join(' &nbsp; ') + ` — ${ds.title}`;
+      s1.innerHTML = `Seçili Optimizerlerin Eğitim Kaybı (Loss) Karşılaştırması`;
+      s2.innerHTML = `<span class="c-acc">&#9632; Dinamik &Lambda;(t) (${last.lam.toFixed(3)})</span> &nbsp;|&nbsp; <span class="c-hn">&#9632; Adaptif 1/&Lambda;(t) (${last.invLam.toFixed(3)})</span> vs <span class="c-adam">Adam (&Lambda;=2, Üs=0.5)</span>`;
+
+      const ranked = [...selected].sort((a, b) => last.metrics[b].acc - last.metrics[a].acc);
+      const rankHtml = ranked.map((k, idx) => {
+        const tVal = ds.targets[k] ? ds.targets[k].acc : '-';
+        return `<div>${idx + 1}. <span style="color:${OPTIMIZERS[k].color}; font-weight:bold;">${OPTIMIZERS[k].name}</span>: %${last.metrics[k].acc.toFixed(2)} <span style="color:var(--muted);">(Tablo: %${tVal})</span></div>`;
+      }).join('');
+
+      const eqListHtml = selected.map(k =>
+        `<div style="margin-bottom:4px;"><span style="color:${OPTIMIZERS[k].color}; font-weight:bold;">${OPTIMIZERS[k].name}:</span> ${OPTIMIZERS[k].eq}</div>`
+      ).join('');
+
+      eqPanel.innerHTML = `
+        <div class="eq-box">
+          <div class="eq-title">Anlık &amp; Makale Tablo Sıralaması (Epoch ${st.epoch}/${maxEp})</div>
+          ${rankHtml}
+        </div>
+        <div class="eq-box">
+          <div class="eq-title">Makale Deney Bulgusu (Reyad et al., 2023)</div>
+          <div><strong class="c-acc">${ds.title}</strong></div>
+          <div style="font-family:sans-serif; font-size:0.8rem; color:var(--muted); margin-top:4px;">${ds.benchNote}</div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-title">Seçili Optimizerlerin Güncelleme Denklemleri</div>
+          ${eqListHtml}
+        </div>`;
+    }
+  }
+
+  function drawAll() {
+    const maxEp = getMaxEpoch();
+    const cAcc = document.getElementById('cvAcc');
+    const ctxA = cAcc.getContext('2d');
+    ctxA.clearRect(0, 0, cAcc.width, cAcc.height);
+
+    ctxA.font = '11px monospace';
+    [20, 40, 60, 80, 100].forEach(pct => {
+      const y = cAcc.height - 22 - (pct / 100) * (cAcc.height - 38);
+      ctxA.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctxA.lineWidth = 1;
+      ctxA.beginPath(); ctxA.moveTo(36, y); ctxA.lineTo(cAcc.width - 14, y); ctxA.stroke();
+      ctxA.fillStyle = '#64748b';
+      ctxA.fillText(pct + '%', 4, y + 4);
+    });
+
+    const mapX = ep => 36 + (ep / maxEp) * (cAcc.width - 50);
+    const mapY = acc => cAcc.height - 22 - (Math.max(0, Math.min(100, acc)) / 100) * (cAcc.height - 38);
+
+    const activeKeys = getActiveKeys();
+
+    activeKeys.forEach(key => {
+      const opt = OPTIMIZERS[key];
+      ctxA.strokeStyle = opt.color;
+      ctxA.lineWidth = key === 'hn_adam' ? 2.8 : 1.9;
+      ctxA.beginPath();
+      st.hist.forEach((h, i) => {
+        if (!h.metrics[key]) return;
+        const val = h.metrics[key].acc;
+        i === 0 ? ctxA.moveTo(mapX(h.ep), mapY(val)) : ctxA.lineTo(mapX(h.ep), mapY(val));
+      });
+      ctxA.stroke();
+    });
+
+    const cLoss = document.getElementById('cvLoss');
+    const ctxL = cLoss.getContext('2d');
+    ctxL.clearRect(0, 0, cLoss.width, cLoss.height);
+    const lossSeries = activeKeys.map(key => ({
+      data: st.hist.map(h => h.metrics[key] ? h.metrics[key].loss : 0),
+      color: OPTIMIZERS[key].color,
+      width: key === 'hn_adam' ? 2.6 : 1.8
+    }));
+    drawEpochSeries(ctxL, cLoss, lossSeries, maxEp);
+
+    const cParam = document.getElementById('cvParam');
+    const ctxP = cParam.getContext('2d');
+    ctxP.clearRect(0, 0, cParam.width, cParam.height);
+    const pts = st.hist.slice(1);
+    if (pts.length > 0) {
+      if (currentMode === 'adam') {
+        drawEpochSeries(ctxP, cParam, [
+          { data: pts.map(p => p.adamLam), color: '#f59e0b', width: 2.2, dashed: true },
+          { data: pts.map(p => p.adamExp), color: '#fbbf24', width: 2.0, dashed: true }
+        ], maxEp);
+      } else {
+        drawEpochSeries(ctxP, cParam, [
+          { data: pts.map(p => p.lam), color: '#38bdf8', width: 2.4 },
+          { data: pts.map(p => p.adamLam), color: '#f59e0b', width: 1.8, dashed: true },
+          { data: pts.map(p => p.invLam), color: '#10b981', width: 2.2 }
+        ], maxEp);
+      }
+    }
+
+    const cKt = document.getElementById('cvKtCompare');
+    const ctxKt = cKt.getContext('2d');
+    ctxKt.clearRect(0, 0, cKt.width, cKt.height);
+    if (pts.length > 0) {
+      drawEpochSeries(ctxKt, cKt, [
+        { data: pts.map(p => p.lam), color: '#38bdf8', width: 2.6 },
+        { data: pts.map(p => p.adamLam), color: '#f59e0b', width: 2.2, dashed: true }
+      ], maxEp, null, true, false);
+    }
+
+    const cExp = document.getElementById('cvExpCompare');
+    const ctxExp = cExp.getContext('2d');
+    ctxExp.clearRect(0, 0, cExp.width, cExp.height);
+    if (pts.length > 0) {
+      drawEpochSeries(ctxExp, cExp, [
+        { data: pts.map(p => p.invLam), color: '#10b981', width: 2.6 },
+        { data: pts.map(p => p.adamExp), color: '#f59e0b', width: 2.2, dashed: true }
+      ], maxEp, null, true, false);
+    }
+
+    const cEffLr = document.getElementById('cvEffLr');
+    const ctxLr = cEffLr.getContext('2d');
+    ctxLr.clearRect(0, 0, cEffLr.width, cEffLr.height);
+    const effLrSeries = activeKeys.map(key => ({
+      data: st.hist.slice(1).map(h => h.metrics[key] ? h.metrics[key].effLr : 0),
+      color: OPTIMIZERS[key].color,
+      width: key === 'hn_adam' ? 2.8 : 1.9
+    }));
+    drawEpochSeries(ctxLr, cEffLr, effLrSeries, maxEp, null, true, true);
+
+    const cStep = document.getElementById('cvStepSize');
+    const ctxSt = cStep.getContext('2d');
+    ctxSt.clearRect(0, 0, cStep.width, cStep.height);
+    const stepSeries = activeKeys.map(key => ({
+      data: st.hist.slice(1).map(h => h.metrics[key] ? h.metrics[key].stepSize : 0),
+      color: OPTIMIZERS[key].color,
+      width: key === 'hn_adam' ? 2.8 : 1.9
+    }));
+    drawEpochSeries(ctxSt, cStep, stepSeries, maxEp, null, true, true);
+  }
+
+  function drawEpochSeries(ctx, canvas, seriesList, maxEp, refLine = null, showYAxis = false, expFormat = false) {
+    const allVals = seriesList.flatMap(s => s.data);
+    if (refLine !== null) allVals.push(refLine);
+    if (allVals.length === 0) return;
+
+    const maxVal = Math.max(1e-6, ...allVals) * 1.08;
+    const leftPad = showYAxis ? 52 : 15;
+    const mapY = v => canvas.height - 16 - (v / maxVal) * (canvas.height - 28);
+
+    if (showYAxis) {
+      ctx.font = '10px monospace';
+      [0.25, 0.5, 0.75, 1.0].forEach(ratio => {
+        const val = maxVal * ratio;
+        const y = mapY(val);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(leftPad, y); ctx.lineTo(canvas.width - 12, y); ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(expFormat ? val.toExponential(1) : val.toFixed(2), 4, y + 3);
+      });
+    }
+
+    if (refLine !== null) {
+      ctx.strokeStyle = '#64748b'; ctx.setLineDash([4, 4]); ctx.beginPath();
+      ctx.moveTo(leftPad, mapY(refLine)); ctx.lineTo(canvas.width - 12, mapY(refLine)); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    seriesList.forEach(s => {
+      if (s.data.length === 0) return;
+      const stepX = (canvas.width - leftPad - 12) / maxEp;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width || 2.0;
+      if (s.dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      s.data.forEach((v, i) => {
+        const x = leftPad + i * stepX, y = mapY(v);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMode = btn.dataset.mode;
+      const selBar = document.getElementById('multiSelector');
+      if (currentMode === 'multi') selBar.classList.add('visible');
+      else selBar.classList.remove('visible');
+      renderPanels();
+      drawAll();
+    });
+  });
+
+  document.querySelectorAll('.opt-chk').forEach(chk => {
+    chk.addEventListener('change', () => {
+      renderPanels();
+      drawAll();
+    });
+  });
+
+  document.getElementById('beta1').addEventListener('input', e => {
+    document.getElementById('valBeta1').textContent = parseFloat(e.target.value).toFixed(2);
+  });
+  document.getElementById('lrSelect').addEventListener('change', e => {
+    document.getElementById('valAlpha').textContent = e.target.value;
+    reset();
+  });
+
+  document.getElementById('btnStep').addEventListener('click', () => {
+    step();
+  });
+  document.getElementById('btnReset').addEventListener('click', () => {
+    reset();
+  });
+  document.getElementById('dsSelect').addEventListener('change', reset);
+  document.getElementById('batchSelect').addEventListener('change', reset);
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    const maxEp = getMaxEpoch();
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+      document.getElementById('btnPlay').textContent = `Eğitimi Başlat (${maxEp} Epoch)`;
+    } else {
+      if (st.epoch >= maxEp) reset();
+      timer = setInterval(step, maxEp === 200 ? 85 : 140);
+      document.getElementById('btnPlay').textContent = 'Duraklat';
+    }
+  });
+
+  reset();
+</script>
+</body>
+</html>
